@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1913,19 +1913,14 @@ body.dark-mode.gaya-3d .sub-calc-wrap .card-dus {
     font-size: 13px;
 }
 
-/* --- Sembunyikan nav & FAB saat mengetik (keyboard terbuka) --- */
+/* --- Nav bawah & FAB TETAP terlihat saat mengetik (2026-12-01) ---
+   Dulu disembunyikan via class .sedang-ketik; sekarang nav naik ke atas
+   keyboard berkat viewport interactive-widget=resizes-content. --- */
 .bottom-nav {
     transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
 .fab-btn {
     transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease, visibility 0.2s;
-}
-.mobile-container.sedang-ketik .bottom-nav,
-.mobile-container.sedang-ketik .fab-btn {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateY(14px);
 }
 
 
@@ -3746,32 +3741,10 @@ function terapkanAnimasiJudul() {
 }
 
 function pasangSembunyiNavKetik() {
-    const kontainer = document.querySelector('.mobile-container');
-    if (!kontainer) return;
-    const sedangIsiKolom = () => {
-        const aktif = document.activeElement;
-        return !!(aktif && aktif.closest && aktif.closest('input, textarea, select'));
-    };
-    document.addEventListener('focusin', (e) => {
-        if (e.target.closest && e.target.closest('input, textarea, select')) {
-            kontainer.classList.add('sedang-ketik');
-        }
-    });
-    document.addEventListener('focusout', () => {
-        setTimeout(() => {
-            if (!sedangIsiKolom()) kontainer.classList.remove('sedang-ketik');
-        }, 80);
-    });
-    if (window.visualViewport) {
-        const tinggiAwal = window.visualViewport.height;
-        window.visualViewport.addEventListener('resize', () => {
-            if (window.visualViewport.height < tinggiAwal * 0.78) {
-                kontainer.classList.add('sedang-ketik');
-            } else if (!sedangIsiKolom()) {
-                kontainer.classList.remove('sedang-ketik');
-            }
-        });
-    }
+    // NONAKTIF (2026-12-01, permintaan user): nav bawah & FAB tidak lagi
+    // disembunyikan saat mengetik. Viewport interactive-widget=resizes-content
+    // membuat layout mengecil sehingga nav naik ke atas keyboard.
+    return;
 }
 
 function pasangSplash() {
@@ -4576,11 +4549,11 @@ function renderSimulasi4D(fullTumpuk, sisa, blk, smp) {
 }
 </script>
 <script>
-    if ('serviceWorker'  in navigator) {
-        window.addEventListener('load', function() {
-            navigator.serviceWorker.register('./sw.js');
-        });
-    }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
 </script>
 </body>
 </html>
