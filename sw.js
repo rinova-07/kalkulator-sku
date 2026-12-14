@@ -1,7 +1,7 @@
 /* Kalkulator SKU — Service Worker (offline).
    Cache-first untuk index.html + manifest, supaya setelah sekali
    dibuka online, aplikasi bisa dibuka offline dari GitHub Pages. */
-const CACHE = 'kalkulator-sku-v2';
+const CACHE = 'kalkulator-sku-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -22,6 +22,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('version.json')) { e.respondWith(fetch(e.request)); return; }
   e.respondWith(
     caches.match(e.request).then((hit) => {
       if (hit) return hit;

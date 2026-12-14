@@ -2296,6 +2296,10 @@ body.dark-mode .splash-layar {
             </div>
         </div>
 
+        <div id="bannerUpdate" style="display:none;margin:10px 14px 0;padding:12px 14px;border-radius:14px;background:#6750a4;color:#fff;font-size:14px;cursor:pointer;" onclick="updateSekarang()">
+            <strong>Ada versi baru Kalkulator SKU.</strong> Ketuk di sini untuk update.
+        </div>
+
         <!-- TAB 1: KALKULATOR -->
         <div id="tabKalkulator" class="tab-content active">
             <div class="booking-card" id="bookingCard">
@@ -2579,6 +2583,15 @@ body.dark-mode .splash-layar {
                         <button class="gaya-btn anim-btn" id="anim-jatuh" onclick="pilihAnimasiJudul('jatuh')">Jatuh</button>
                         <button class="gaya-btn anim-btn" id="anim-denyut" onclick="pilihAnimasiJudul('denyut')">Denyut</button>
                         <button class="gaya-btn anim-btn" id="anim-slide" onclick="pilihAnimasiJudul('slide')">Slide Hapus</button>
+                    </div>
+                </div>
+                <div class="setting-item-vertical">
+                    <span class="setting-title">Update Aplikasi</span>
+                    <span class="setting-desc">Versi sekarang: <strong id="versiSekarang">v3</strong>. Data dan SKU tersimpan tidak hilang saat update.</span>
+                    <span class="setting-desc" id="statusUpdate">Belum dicek.</span>
+                    <div class="gaya-options">
+                        <button class="gaya-btn" id="btnCekUpdate" onclick="cekUpdate(true)">Cek Update</button>
+                        <button class="gaya-btn" id="btnUpdateSekarang" onclick="updateSekarang()" style="display:none;">Update Sekarang</button>
                     </div>
                 </div>
             </div>
@@ -4549,10 +4562,60 @@ function renderSimulasi4D(fullTumpuk, sisa, blk, smp) {
 }
 </script>
 <script>
+const APP_VERSION = 3;
+const APP_VERSION_LABEL = 'v3';
+let swRegistration = null;
+function tampilStatusUpdate(teks, adaBaru) {
+  const el = document.getElementById('statusUpdate');
+  if (el) el.textContent = teks;
+  const btn = document.getElementById('btnUpdateSekarang');
+  if (btn) btn.style.display = adaBaru ? '' : 'none';
+  const banner = document.getElementById('bannerUpdate');
+  if (banner) banner.style.display = adaBaru ? 'block' : 'none';
+}
+async function cekUpdate(manual) {
+  if (manual) tampilStatusUpdate('Mengecek update...', false);
+  try {
+    const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (Number(data.version) > APP_VERSION) {
+      tampilStatusUpdate('Ada versi baru: ' + (data.label || data.version) + '. Ketuk Update Sekarang.', true);
+      return true;
+    }
+    tampilStatusUpdate('Sudah versi terbaru (' + APP_VERSION_LABEL + ').', false);
+    return false;
+  } catch (e) {
+    if (manual) tampilStatusUpdate('Gagal mengecek update. Periksa koneksi internet, lalu coba lagi.', false);
+    return false;
+  }
+}
+async function updateSekarang() {
+  tampilStatusUpdate('Mengunduh versi terbaru...', true);
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = swRegistration || await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+    }
+    if (window.caches) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(function(k) { return caches.delete(k); }));
+    }
+  } catch (e) {}
+  location.reload();
+}
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js');
+    navigator.serviceWorker.register('./sw.js').then(function(reg) {
+      swRegistration = reg;
+      reg.update();
+    }).catch(function() {});
+    const v = document.getElementById('versiSekarang');
+    if (v) v.textContent = APP_VERSION_LABEL;
+    if (navigator.onLine) cekUpdate(false);
   });
+} else {
+  window.addEventListener('load', function() { if (navigator.onLine) cekUpdate(false); });
 }
 </script>
 </body>
